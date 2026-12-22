@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { RoomData } from '../types';
 import { getProjectTotalArea } from '../utils';
 import { Calculator, PaintBucket, Layers } from 'lucide-react';
@@ -12,6 +12,7 @@ export function SummaryPanel({ rooms }: SummaryPanelProps) {
   
   const [calcMode, setCalcMode] = useState<'auto' | 'manual'>('auto');
   const [manualArea, setManualArea] = useState<string>('');
+  const manualAreaInputRef = useRef<HTMLInputElement>(null);
   
   const activeArea = calcMode === 'auto' ? computedTotalArea : (parseFloat(manualArea) || 0);
 
@@ -31,7 +32,13 @@ export function SummaryPanel({ rooms }: SummaryPanelProps) {
   const coatsNum = parseFloat(coats) || 0;
   
   const unitsNeeded = (activeArea > 0 && coverageNum > 0) ? (activeArea * coatsNum) / coverageNum : 0;
+  const canEstimate = activeArea > 0 && coverageNum > 0;
   const unitLabel = paintUnit === 'gallon' ? 'แกลลอน' : 'ถัง';
+
+  const enterManualArea = () => {
+    setCalcMode('manual');
+    requestAnimationFrame(() => manualAreaInputRef.current?.focus());
+  };
 
   let defaultCoverageText = '';
   if (paintUnit === 'gallon') defaultCoverageText = 'ปกติ 30-35 ตร.ม.';
@@ -77,6 +84,7 @@ export function SummaryPanel({ rooms }: SummaryPanelProps) {
             </div>
           ) : (
             <input
+              ref={manualAreaInputRef}
               type="number"
               min="0"
               step="0.1"
@@ -139,15 +147,39 @@ export function SummaryPanel({ rooms }: SummaryPanelProps) {
             </div>
             <div className="relative z-10">
               <p className="text-xs font-medium text-cyan-400/80 mb-2">สีที่ต้องใช้โดยประมาณ</p>
-              <div className="flex items-baseline gap-2">
-                <span className="text-5xl font-bold text-cyan-400 tracking-tight font-mono">
-                  {unitsNeeded > 0 ? Math.ceil(unitsNeeded) : 0}
-                </span>
-                <span className="text-sm font-medium text-cyan-500">{unitLabel}</span>
-              </div>
-              {unitsNeeded > 0 && (
-                <p className="text-[10px] text-cyan-500/50 mt-2 font-mono bg-black/20 inline-block px-2 py-1 rounded">
-                  (คำนวณจริง: {unitsNeeded.toFixed(2)})
+              {canEstimate ? (
+                <>
+                  <div className="flex items-baseline gap-2">
+                    <span className="text-5xl font-bold text-cyan-400 tracking-tight font-mono">
+                      {Math.ceil(unitsNeeded)}
+                    </span>
+                    <span className="text-sm font-medium text-cyan-500">{unitLabel}</span>
+                  </div>
+                  <p className="text-[10px] text-cyan-200/60 mt-2 font-mono bg-black/20 inline-block px-2 py-1 rounded">
+                    {activeArea.toFixed(2)} × {coatsNum} ÷ {coverageNum} = {unitsNeeded.toFixed(2)} {unitLabel} (ปัดขึ้นเพื่อซื้อ)
+                  </p>
+                </>
+              ) : activeArea <= 0 ? (
+                <div role="status" className="space-y-2">
+                  <p className="text-sm font-semibold text-amber-200">ยังคำนวณไม่ได้ — พื้นที่รวมเป็น 0 ตร.ม.</p>
+                  <p className="text-xs text-zinc-300">
+                    {calcMode === 'auto'
+                      ? 'กรอกมิติห้องเพื่อคำนวณอัตโนมัติ หรือระบุพื้นที่เอง'
+                      : 'ระบุพื้นที่ทาสีรวมในช่องด้านบนก่อนคำนวณสี'}
+                  </p>
+                  {calcMode === 'auto' && (
+                    <button
+                      type="button"
+                      onClick={enterManualArea}
+                      className="rounded-lg border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-xs font-medium text-cyan-200 transition-colors hover:bg-cyan-400/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+                    >
+                      กรอกพื้นที่เอง
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <p role="status" className="text-sm text-amber-200">
+                  กรอกพื้นที่ครอบคลุมต่อหน่วยให้มากกว่า 0 เพื่อคำนวณจำนวนสี
                 </p>
               )}
             </div>
