@@ -4,7 +4,7 @@ import { generateId } from './utils';
 import { RoomCard } from './components/RoomCard';
 import { SummaryPanel } from './components/SummaryPanel';
 import { UploadFloorPlan } from './components/UploadFloorPlan';
-import { Plus, PaintRoller } from 'lucide-react';
+import { Plus, PaintRoller, RotateCcw } from 'lucide-react';
 
 export default function App() {
   const [rooms, setRooms] = useState<RoomData[]>([
@@ -162,6 +162,20 @@ export default function App() {
             <h1 className="font-semibold text-base sm:text-lg leading-tight text-white tracking-wide">โปรแกรมคำนวณพื้นที่ทาสี</h1>
             <p className="text-[10px] sm:text-xs text-cyan-200/70 font-medium">AI Support • Floating UI</p>
           </div>
+          <button
+            type="button"
+            aria-label="รีเซ็ตข้อมูลทั้งหมด"
+            title="รีเซ็ตข้อมูลทั้งหมด"
+            onClick={() => {
+              if (window.confirm('ต้องการล้างข้อมูลทั้งหมดและกลับไปค่าเริ่มต้นหรือไม่?')) {
+                window.location.reload();
+              }
+            }}
+            className="ml-auto inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border border-red-400/20 bg-red-500/10 px-3 text-sm font-medium text-red-200 transition-colors hover:bg-red-500/20 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400"
+          >
+            <RotateCcw size={16} aria-hidden="true" />
+            <span className="hidden sm:inline">รีเซ็ต</span>
+          </button>
         </div>
       </header>
 
