@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cyan-400: #22d3ee;
+  --color-cyan-500: #06b6d4;
+  --color-zinc-950: #09090b;
+}
+
+@layer base {
+  html, body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  html::-webkit-scrollbar, body::-webkit-scrollbar {
+    display: none;
+  }
+  body {
+    background-color: #050505;
+    background-image: 
+      radial-gradient(circle at 15% 0%, rgba(6, 182, 212, 0.15) 0%, transparent 40%),
+      radial-gradient(circle at 85% 100%, rgba(139, 92, 246, 0.12) 0%, transparent 40%);
+    background-attachment: fixed;
+    color: #e4e4e7;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .glass-panel {
+    @apply bg-zinc-900/40 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/50;
+  }
+  .glass-input {
+    @apply bg-white/5 border border-white/10 focus:border-cyan-500/50 focus:ring-1 focus:ring-cyan-500/50 focus:outline-none transition-all text-zinc-200 placeholder:text-zinc-600 rounded-lg px-3 py-2;
+  }
+  .glass-button {
+    @apply flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 transition-all shadow-lg shadow-black/20 rounded-lg text-zinc-300;
+  }
+}
